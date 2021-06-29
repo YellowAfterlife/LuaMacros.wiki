@@ -1,13 +1,54 @@
+Aside of supporting everything in [Lua Standard Library](http://www.lua.org/manual/5.4/manual.html#6), the tool spots a number of helper functions specific to it:
+
+## General
+
+- **sleep(time_ms)**  
+  Native `Sleep`.
+
 ## Hotkeys
 
-- **hotkey.set(options)➜id**
+- **hotkey.add(options)➜hotkey**  
+  Adds a hotkey. Options are a table with fields:  
+  - **func**: function to invoke.  
+    The function will be called when the hotkey is pressed and will receive a single table-argument with additional information about the event.
+  - **key**: key code to use.  
+    Key codes are as per [MSDN](https://docs.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes)
+  - **mods** (opt.): modifier keys to require.  
+    See [MSDN](https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) for supported flags (`MOD_`)
+  - **modkey** (opt.): non-modifier keycode to require.  
+    The tool will automatically bind the hotkey when the modkey is pressed and unbind when it is released.  
+    This allows using arbitrary keys as modifiers.
+  - **layout** (opt.): keyboard layout to require.  
+    Layout codes can be found on [MSDN](https://docs.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-language-pack-default-values) (e.g. 0x419 for Russian).  
+- **hotkey:remove()** or **hotkey.remove(hotkey)**  
+  Unbinds the hotkey and frees up the native ID for new hotkeys.  
+  Hotkeys will be cleaned up automatically when application quits.
+- **hotkey:getenabled()➜enabled?**  
+  Hotkeys are enabled by default and can be disabled to deactivate them without having to re-create them.
+- **hotkey:setenabled(enable)**  
+  Enables or disables the given hotkey.
+- **hotkey:getactive()➜active?**  
+  Returns whether the given hotkey is currently active (read: can be triggered).  
+  This will return `false` if the hotkey's modkey is not pressed, if the keyboard layout doesn't match, or if it has been disabled.
+
+Example:
+```lua
+hotkey.add({
+	name = "Back",
+	mods = MOD_ALT,
+	key = VK_Q,
+	func = function()
+		send.keys(VK_MENU, VK_LEFT)
+	end
+})
+```
 
 ## Send
 Convenience functions for key/text entry.
 
 - **send.keys(...keycodes)**  
   Presses-releases a combination of specified keys.  
-  This is equivalent to calling **keyboard.press** and then **keyboard.release*
+  This is equivalent to calling **keyboard.press** and then **keyboard.release**.
 - **send.char(...charcodes)**
   Presses-releases one or more character keys (`KEYEVENTF_UNICODE`).  
   This is necessary if you want to enter characters that cannot be typed on the current layout.  
@@ -57,14 +98,9 @@ These functions allow you to mute/unmute your Communications microphone!
 - **micmute.toggles()➜muted?**  
   Toggles microphone mute status. Returns new status or `nil` if operation failed.
 
-## Timer
-
-- **timer.gettime()➜time_ms**  
-  Returns unix time since epoch in milliseconds.
-- **sleep(time_ms)**  
-  Native `Sleep`.
-
 ## Tray icon
+
+Allows you to manipulate the application's little icon seen in the tray area.
 
 - **trayicon.loadicon(path)➜HICON**  
   Loads an ICO file from a specified path.  
