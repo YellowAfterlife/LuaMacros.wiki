@@ -4,6 +4,8 @@ Aside of supporting everything in [Lua Standard Library](http://www.lua.org/manu
 
 - **sleep(time_ms)**  
   Native `Sleep`.
+- **update**  
+  You may define an `function update()` that will be called each update tick (once per 30ms or so).
 
 ## Hotkeys
 
